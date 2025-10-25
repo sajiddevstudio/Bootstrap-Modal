@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fun Image Gallery</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    }
+
+    /* Gallery entrance animation */
+    .gallery-col {
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 0.8s ease forwards;
+    }
+    .gallery-col:nth-child(1) { animation-delay: 0.1s; }
+    .gallery-col:nth-child(2) { animation-delay: 0.3s; }
+    .gallery-col:nth-child(3) { animation-delay: 0.5s; }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hover tilt */
+    .gallery-img {
+      cursor: pointer;
+      border-radius: 0.75rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .gallery-img:hover {
+      transform: perspective(600px) rotateY(6deg) scale(1.05);
+      box-shadow: 0 1rem 2rem rgba(0,0,0,0.25);
+    }
+
+    /* Modal backdrop blur */
+    .modal-backdrop.show {
+      backdrop-filter: blur(6px);
+    }
+
+    /* Modal image animation */
+    .modal-img {
+      max-height: 75vh;
+      width: auto;
+      max-width: 100%;
+      display: block;
+      margin: 0 auto;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .modal.show .modal-img {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Button hover sparkle */
+    .modal-footer .btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .modal-footer .btn::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -75%;
+      width: 50%; height: 100%;
+      background: rgba(255,255,255,0.4);
+      transform: skewX(-20deg);
+    }
+    .modal-footer .btn:hover::after {
+      left: 125%;
+      transition: left 0.6s ease;
+    }
+
+    /* Delete poof */
+    .poof {
+      opacity: 0;
+      transform: scale(0.3) rotate(20deg);
+      transition: all 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container py-5">
+    <h1 class="text-center mb-4 fw-bold">🌄 Enjoyable Image Gallery</h1>
+    <p class="text-center text-muted mb-5">Click an image — explore, play, and interact</p>
+
+    <div class="row g-4">
+      <div class="col-12 col-md-4 gallery-col">
+        <img src="https://picsum.photos/id/1018/600/400" alt="Scenic 1" 
+             class="img-fluid gallery-img" data-bs-toggle="modal" data-bs-target="#imageModal">
+      </div>
+      <div class="col-12 col-md-4 gallery-col">
+        <img src="https://picsum.photos/id/1015/600/400" alt="Scenic 2" 
+             class="img-fluid gallery-img" data-bs-toggle="modal" data-bs-target="#imageModal">
+      </div>
+      <div class="col-12 col-md-4 gallery-col">
+        <img src="https://picsum.photos/id/1016/600/400" alt="Scenic 3" 
+             class="img-fluid gallery-img" data-bs-toggle="modal" data-bs-target="#imageModal">
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="imageModalLabel">
+        <div class="modal-header">
+          <h5 class="modal-title" id="imageModalLabel">Preview</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" autofocus></button>
+        </div>
+        <div class="modal-body text-center">
+          <img id="modalImage" src="" alt="Selected" class="modal-img img-fluid rounded shadow">
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="orderBtn" class="btn btn-primary">Order a Print</button>
+          <button type="button" id="editBtn" class="btn btn-secondary">Edit</button>
+          <button type="button" id="deleteBtn" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    let currentImg = null;
+
+    // Load clicked image into modal
+    document.querySelectorAll('.gallery-img').forEach(img => {
+      img.addEventListener('click', function() {
+        currentImg = this;
+        document.getElementById('modalImage').src = this.src;
+        document.getElementById('modalImage').alt = this.alt;
+        document.getElementById('imageModalLabel').textContent = this.alt;
+      });
+    });
+
+    // Callbacks
+    document.getElementById('orderBtn').addEventListener('click', function () {
+      alert('Redirecting to Order page...');
+      window.location.href = '#order';
+    });
+
+    document.getElementById('editBtn').addEventListener('click', function () {
+      alert('Redirecting to Edit page...');
+      window.location.href = '#edit';
+    });
+
+    document.getElementById('deleteBtn').addEventListener('click', function () {
+      if (confirm('Are you sure you want to delete this image?')) {
+        if (currentImg) {
+          const col = currentImg.parentElement;
+          col.classList.add('poof');
+          setTimeout(() => col.remove(), 500);
+        }
+        alert('Image deleted successfully.');
+        const modalEl = document.getElementById('imageModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        modal.hide();
+      }
+    });
+  </script>
+</body>
+</html>
